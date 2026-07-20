@@ -45,6 +45,15 @@
         <div class="field-error">{{ errors.role }}</div>
       </div>
 
+      <!-- Validation type 6: checkbox required -->
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+          <input type="checkbox" v-model="form.terms" style="width:auto;">
+          I agree to the <a href="#">Terms &amp; Privacy Policy</a>
+        </label>
+        <div class="field-error">{{ errors.terms }}</div>
+      </div>
+
       <button type="submit" class="btn btn-full">Create Account</button>
     </form>
 
@@ -62,8 +71,8 @@ import { useAuthStore } from '../stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 
-const form = reactive({ fullName: '', email: '', password: '', confirmPassword: '', role: '' })
-const errors = reactive({ fullName: '', email: '', password: '', confirmPassword: '', role: '' })
+const form = reactive({ fullName: '', email: '', password: '', confirmPassword: '', role: '', terms: false })
+const errors = reactive({ fullName: '', email: '', password: '', confirmPassword: '', role: '', terms: '' })
 const errorMsg = ref('')
 
 function validate() {
@@ -97,6 +106,12 @@ function validate() {
   // Type 5: required select
   if (!form.role) {
     errors.role = 'Please select a role.'
+    valid = false
+  }
+
+  // Type 6: checkbox required
+  if (!form.terms) {
+    errors.terms = 'You must agree to the Terms & Privacy Policy.'
     valid = false
   }
 

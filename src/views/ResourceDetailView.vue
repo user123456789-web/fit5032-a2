@@ -52,7 +52,7 @@
             <div v-for="n in [5,4,3,2,1]" :key="n" class="bar-row">
               <span style="width:30px;">{{ n }}&#9733;</span>
               <div class="bar-track">
-                <div class="bar-fill" :style="{ width: aggregate.distribution[n] + '%' }"></div>
+                <div class="bar-fill" :style="{ width: aggregate.distribution[n] + '%', backgroundColor: barColor(n) }"></div>
               </div>
               <span style="width:36px; text-align:right;">{{ aggregate.counts[n] }}</span>
             </div>
@@ -114,6 +114,13 @@ function submitRating() {
   ratingStore.submitRating(route.params.id, auth.currentUser.id, selectedStar.value, comment.value)
   ratingMsg.value = 'Rating submitted!'
   ratingSuccess.value = true
+}
+
+function barColor(n) {
+  if (n >= 4) return '#27ae60'
+  if (n === 3) return '#f0a500'
+  if (n === 2) return '#e67e22'
+  return '#e74c3c'
 }
 
 function getUserName(userId) {

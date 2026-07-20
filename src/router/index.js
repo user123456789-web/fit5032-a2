@@ -8,6 +8,7 @@ import DashboardView from '../views/DashboardView.vue'
 import ResourcesView from '../views/ResourcesView.vue'
 import ResourceDetailView from '../views/ResourceDetailView.vue'
 import ProfessionalView from '../views/ProfessionalView.vue'
+import MySpaceView from '../views/MySpaceView.vue'
 import AccessDeniedView from '../views/AccessDeniedView.vue'
 
 const routes = [
@@ -18,6 +19,7 @@ const routes = [
   { path: '/resources',      name: 'resources',    component: ResourcesView },
   { path: '/resources/:id',  name: 'resource',     component: ResourceDetailView },
   { path: '/professional',   name: 'professional', component: ProfessionalView,   meta: { requiresAuth: true, role: 'professional' } },
+  { path: '/my-space',       name: 'my-space',     component: MySpaceView,        meta: { requiresAuth: true } },
   { path: '/access-denied',  name: 'access-denied',component: AccessDeniedView },
 ]
 
