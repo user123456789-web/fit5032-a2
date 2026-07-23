@@ -36,37 +36,11 @@
         </div>
       </div>
     </div>
-
-    <!-- Safety Plan -->
-    <div class="detail-box">
-      <h2>&#128737; My Safety Plan</h2>
-      <p style="margin-bottom:12px; font-size:0.9rem;">Fill in the sections below. Your plan is saved in your browser.</p>
-
-      <div class="form-group">
-        <label>1. Warning signs I notice when I am struggling</label>
-        <textarea v-model="plan.warningSigns" rows="2" placeholder="e.g. I stop sleeping, I withdraw from friends..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>2. Things I can do to cope on my own</label>
-        <textarea v-model="plan.copingStrategies" rows="2" placeholder="e.g. Go for a walk, listen to music..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>3. People I can ask for help</label>
-        <textarea v-model="plan.supportPeople" rows="2" placeholder="Names and contact numbers..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>4. Crisis contacts</label>
-        <textarea v-model="plan.crisisContacts" rows="2" placeholder="Lifeline 13 11 14, Beyond Blue 1300 22 4636, Emergency 000"></textarea>
-      </div>
-      <button class="btn" @click="savePlan">Save Plan</button>
-      <button class="btn btn-outline" @click="clearPlan" style="margin-left:8px;">Clear</button>
-      <p v-if="planMsg" style="color:green; font-size:0.85rem; margin-top:6px;">{{ planMsg }}</p>
-    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 
 const moods = [
   { label: 'Great', emoji: '😁' },
@@ -96,23 +70,7 @@ function saveMood() {
   moodNote.value = ''
 }
 
-const plan = reactive({ warningSigns: '', copingStrategies: '', supportPeople: '', crisisContacts: '' })
-const planMsg = ref('')
-
-function savePlan() {
-  localStorage.setItem('mc_safety_plan', JSON.stringify(plan))
-  planMsg.value = 'Plan saved!'
-}
-
-function clearPlan() {
-  Object.keys(plan).forEach(k => plan[k] = '')
-  localStorage.removeItem('mc_safety_plan')
-  planMsg.value = 'Plan cleared.'
-}
-
 onMounted(() => {
   moodHistory.value = JSON.parse(localStorage.getItem('mc_mood') || '[]')
-  const saved = JSON.parse(localStorage.getItem('mc_safety_plan') || 'null')
-  if (saved) Object.assign(plan, saved)
 })
 </script>
