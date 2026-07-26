@@ -118,11 +118,11 @@ function validate() {
   return valid
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   errorMsg.value = ''
   if (!validate()) return
 
-  const result = auth.register(form.fullName, form.email, form.password, form.role)
+  const result = await auth.register(form.fullName, form.email, form.password, form.role)
   if (!result.success) {
     errorMsg.value = result.error
     return

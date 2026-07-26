@@ -1,58 +1,82 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+} from 'firebase/auth'
+import { doc, setDoc, getDoc } from 'firebase/firestore'
+import { auth as firebaseAuth, db } from '../firebase'
 
 export const useAuthStore = defineStore('auth', () => {
-  // Load persisted users and current user from localStorage
-  const users = ref(JSON.parse(localStorage.getItem('mc_users') || '[]'))
-  const currentUser = ref(JSON.parse(localStorage.getItem('mc_current_user') || 'null'))
+  const currentUser = ref(null)
+  const loading = ref(true)
 
   const isAuthenticated = computed(() => !!currentUser.value)
 
-  function register(fullName, email, password, role) {
-    const existing = users.value.find(u => u.email === email.toLowerCase().trim())
-    if (existing) {
-      return { success: false, error: 'An account with this email already exists.' }
+  onAuthStateChanged(firebaseAuth, async (user) => {
+    if (user) {
+      const snap = await getDoc(doc(db, 'users', user.uid))
+      if (snap.exists()) {
+        currentUser.value = { uid: user.uid, ...snap.data() }
+      } else {
+        currentUser.value = {
+          uid: user.uid,
+          email: user.email,
+          fullName: user.displayName || user.email,
+          role: 'help-seeker',
+        }
+      }
+    } else {
+      currentUser.value = null
     }
+    loading.value = false
+  })
 
-    const newUser = {
-      id: Date.now().toString(),
-      fullName: fullName.trim(),
-      email: email.toLowerCase().trim(),
-      password,
-      role,
-      createdAt: new Date().toISOString()
+  async function register(fullName, email, password, role) {
+    try {
+      const cred = await createUserWithEmailAndPassword(firebaseAuth, email, password)
+      const userData = {
+        fullName: fullName.trim(),
+        email: email.toLowerCase().trim(),
+        role: role || 'help-seeker',
+        createdAt: new Date().toISOString(),
+      }
+      await setDoc(doc(db, 'users', cred.user.uid), userData)
+      currentUser.value = { uid: cred.user.uid, ...userData }
+      return { success: true }
+    } catch (err) {
+      return { success: false, error: firebaseErrorMsg(err.code) }
     }
-
-    users.value.push(newUser)
-    localStorage.setItem('mc_users', JSON.stringify(users.value))
-
-    // Auto login after register
-    const sessionUser = { id: newUser.id, fullName: newUser.fullName, email: newUser.email, role: newUser.role }
-    currentUser.value = sessionUser
-    localStorage.setItem('mc_current_user', JSON.stringify(sessionUser))
-
-    return { success: true }
   }
 
-  function login(email, password) {
-    const user = users.value.find(
-      u => u.email === email.toLowerCase().trim() && u.password === password
-    )
-    if (!user) {
-      return { success: false, error: 'Invalid email or password.' }
+  async function login(email, password) {
+    try {
+      await signInWithEmailAndPassword(firebaseAuth, email, password)
+      return { success: true }
+    } catch (err) {
+      return { success: false, error: firebaseErrorMsg(err.code) }
     }
-
-    const sessionUser = { id: user.id, fullName: user.fullName, email: user.email, role: user.role }
-    currentUser.value = sessionUser
-    localStorage.setItem('mc_current_user', JSON.stringify(sessionUser))
-
-    return { success: true }
   }
 
-  function logout() {
+  async function logout() {
+    await signOut(firebaseAuth)
     currentUser.value = null
-    localStorage.removeItem('mc_current_user')
   }
 
-  return { users, currentUser, isAuthenticated, register, login, logout }
+  function firebaseErrorMsg(code) {
+    const map = {
+      'auth/email-already-in-use': 'An account with this email already exists.',
+      'auth/invalid-email': 'Invalid email address.',
+      'auth/weak-password': 'Password must be at least 6 characters.',
+      'auth/user-not-found': 'No account found with this email.',
+      'auth/wrong-password': 'Incorrect password.',
+      'auth/invalid-credential': 'Invalid email or password.',
+      'auth/popup-closed-by-user': 'Sign-in popup was closed.',
+    }
+    return map[code] || 'Something went wrong. Please try again.'
+  }
+
+  return { currentUser, loading, isAuthenticated, register, login, logout }
 })
