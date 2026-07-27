@@ -167,7 +167,7 @@ async function handleSubmit() {
       import.meta.env.VITE_EMAILJS_SERVICE_ID,
       import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
       {
-        from_name: form.name,
+        name: form.name,
         from_email: form.email,
         subject: form.subject,
         message: form.message,
