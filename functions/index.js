@@ -6,7 +6,6 @@ const cors = require('cors')({ origin: true })
 admin.initializeApp()
 const db = admin.firestore()
 
-// ── BR E.1: Cloud Function — REST API endpoint (BR F.1: API access)
 // GET /api/stats — returns aggregate platform statistics
 exports.getStats = onRequest(async (req, res) => {
   cors(req, res, async () => {
@@ -36,7 +35,7 @@ exports.getStats = onRequest(async (req, res) => {
   })
 })
 
-// GET /api/resources — public resource listing (BR F.1: API access)
+// GET /api/resources — public resource listing
 exports.getResources = onRequest(async (req, res) => {
   cors(req, res, async () => {
     if (req.method !== 'GET') {
@@ -49,13 +48,11 @@ exports.getResources = onRequest(async (req, res) => {
   })
 })
 
-// BR E.1: Firestore trigger — send welcome email when new user is created
+// Firestore trigger — log new user registrations
 exports.onUserCreated = onDocumentCreated('users/{userId}', async (event) => {
   const user = event.data.data()
   console.log(`New user registered: ${user.email} (${user.role})`)
 
-  // In production: integrate with an email service here
-  // e.g., SendGrid, Mailgun, or Nodemailer via SMTP
   await db.collection('notifications').add({
     type: 'welcome',
     userId: event.params.userId,
@@ -64,7 +61,7 @@ exports.onUserCreated = onDocumentCreated('users/{userId}', async (event) => {
   })
 })
 
-// BR E.1: Firestore trigger — log new appointments
+// Firestore trigger — log new appointments
 exports.onAppointmentCreated = onDocumentCreated('appointments/{apptId}', async (event) => {
   const appt = event.data.data()
   console.log(`New appointment: ${appt.userName} with ${appt.professional} on ${appt.date}`)

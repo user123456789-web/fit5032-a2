@@ -14,12 +14,13 @@
         </div>
         <div v-if="sendError" class="alert-error" role="alert">{{ sendError }}</div>
 
-        <form @submit.prevent="handleSubmit" novalidate aria-label="Contact form">
+        <form ref="contactForm" @submit.prevent="handleSubmit" novalidate aria-label="Contact form">
           <div class="form-group">
             <label for="c-name">Full Name <span aria-hidden="true">*</span></label>
             <input
               type="text"
               id="c-name"
+              name="name"
               v-model.trim="form.name"
               placeholder="Your full name"
               autocomplete="name"
@@ -34,6 +35,7 @@
             <input
               type="email"
               id="c-email"
+              name="from_email"
               v-model.trim="form.email"
               placeholder="your@email.com"
               autocomplete="email"
@@ -45,7 +47,7 @@
 
           <div class="form-group">
             <label for="c-subject">Subject <span aria-hidden="true">*</span></label>
-            <select id="c-subject" v-model="form.subject" :aria-invalid="errors.subject ? 'true' : 'false'" aria-describedby="c-subject-err">
+            <select id="c-subject" name="subject" v-model="form.subject" :aria-invalid="errors.subject ? 'true' : 'false'" aria-describedby="c-subject-err">
               <option value="">-- Select a topic --</option>
               <option value="general">General enquiry</option>
               <option value="support">Mental health support</option>
@@ -60,6 +62,7 @@
             <label for="c-message">Message <span aria-hidden="true">*</span></label>
             <textarea
               id="c-message"
+              name="message"
               v-model.trim="form.message"
               rows="5"
               placeholder="How can we help?"
@@ -72,7 +75,7 @@
 
           <div class="form-group">
             <label for="c-attach">Attach a file (optional)</label>
-            <input type="file" id="c-attach" @change="handleFile" accept=".pdf,.doc,.docx,.jpg,.png" aria-describedby="c-attach-hint">
+            <input type="file" id="c-attach" name="attachment" @change="handleFile" accept=".pdf,.doc,.docx,.jpg,.png" aria-describedby="c-attach-hint">
             <span class="field-hint" id="c-attach-hint">Max 5 MB. Accepted: PDF, DOC, JPG, PNG</span>
           </div>
 
@@ -118,6 +121,7 @@
 import { ref, reactive } from 'vue'
 import emailjs from 'emailjs-com'
 
+const contactForm = ref(null)
 const form = reactive({ name: '', email: '', subject: '', message: '', file: null })
 const errors = reactive({ name: '', email: '', subject: '', message: '' })
 const sent = ref(false)
@@ -163,15 +167,10 @@ async function handleSubmit() {
 
   submitting.value = true
   try {
-    await emailjs.send(
+    await emailjs.sendForm(
       import.meta.env.VITE_EMAILJS_SERVICE_ID,
       import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      {
-        name: form.name,
-        from_email: form.email,
-        subject: form.subject,
-        message: form.message,
-      },
+      contactForm.value,
       import.meta.env.VITE_EMAILJS_PUBLIC_KEY
     )
     sent.value = true

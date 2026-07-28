@@ -173,8 +173,11 @@ async function loadData() {
 }
 
 function renderCharts() {
-  // Monthly registrations (mock data)
-  const regData = MONTHS.map((_, i) => Math.floor(Math.random() * 20 + 5 + i * 0.5))
+  const regData = Array(12).fill(0)
+  users.value.forEach(u => {
+    const m = u.createdAt ? parseInt(u.createdAt.slice(5, 7)) - 1 : -1
+    if (m >= 0 && m < 12) regData[m]++
+  })
   const ctx1 = document.getElementById('users-chart')
   if (ctx1) {
     new Chart(ctx1, {

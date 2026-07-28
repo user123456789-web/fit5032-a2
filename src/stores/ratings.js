@@ -9,7 +9,6 @@ export const useRatingStore = defineStore('ratings', () => {
   }
 
   function submitRating(resourceId, userId, stars, comment) {
-    // Upsert: remove existing rating by this user for this resource
     ratings.value = ratings.value.filter(
       r => !(r.resourceId === resourceId && r.userId === userId)
     )

@@ -15,7 +15,7 @@
         <p>{{ resource.description }}</p>
       </div>
 
-      <!-- Rating section (BR C.3) -->
+      <!-- Rating section -->
       <div class="detail-box">
         <div class="rating-cols">
           <!-- User rating input -->
