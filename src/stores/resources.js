@@ -77,7 +77,6 @@ const DEFAULT_RESOURCES = [
 ]
 
 export const useResourceStore = defineStore('resources', () => {
-  // Seed defaults if localStorage is empty
   if (!localStorage.getItem('mc_resources')) {
     localStorage.setItem('mc_resources', JSON.stringify(DEFAULT_RESOURCES))
   }

@@ -111,7 +111,6 @@ const suggestions = [
 ]
 
 function sanitize(text) {
-  // Basic XSS prevention — convert plain text to HTML with line breaks
   const el = document.createElement('div')
   el.textContent = text
   return el.innerHTML.replace(/\n/g, '<br>')
