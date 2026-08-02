@@ -1,5 +1,7 @@
 <template>
   <div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <div class="crisis-banner" role="banner">
       Crisis support: call <strong>Lifeline 13 11 14</strong> &nbsp;|&nbsp;
       <a href="https://www.lifeline.org.au" target="_blank" rel="noopener">Online chat</a>
@@ -42,7 +44,6 @@
           <RouterLink to="/resources">Resources</RouterLink>
           <a href="https://www.lifeline.org.au" target="_blank" rel="noopener">Crisis Support</a>
         </div>
-        <p>&copy; 2026 MindCare Charity. Supporting mental health in Australia.</p>
       </div>
     </footer>
   </div>

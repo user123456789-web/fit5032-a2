@@ -82,7 +82,9 @@
 import { ref, nextTick } from 'vue'
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY
-const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
+const API_BASE = import.meta.env.VITE_OPENAI_BASE_URL || 'https://api.openai.com'
+const API_URL = `${API_BASE}/v1/chat/completions`
+const API_MODEL = import.meta.env.VITE_OPENAI_MODEL || 'gpt-3.5-turbo'
 
 const messages = ref([
   {
@@ -137,23 +139,27 @@ async function sendMessage() {
     }
 
     const history = messages.value.map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: m.content,
     }))
 
-    const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+    const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${API_KEY}`,
+      },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: history,
-        generationConfig: { maxOutputTokens: 400, temperature: 0.7 },
+        model: API_MODEL,
+        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
+        max_tokens: 400,
+        temperature: 0.7,
       }),
     })
 
     if (!response.ok) throw new Error('API request failed')
     const data = await response.json()
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate a response.'
+    const reply = data.choices?.[0]?.message?.content || 'Sorry, I could not generate a response.'
     messages.value.push({ role: 'assistant', content: reply })
   } catch {
     messages.value.push({
