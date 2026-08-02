@@ -17,6 +17,7 @@
           <RouterLink to="/map" role="menuitem">Find Services</RouterLink>
           <RouterLink to="/contact" role="menuitem">Contact</RouterLink>
           <RouterLink to="/chat" role="menuitem">AI Chat</RouterLink>
+          <RouterLink to="/data" role="menuitem">Data Tables</RouterLink>
           <template v-if="auth.isAuthenticated">
             <RouterLink to="/dashboard" role="menuitem">Dashboard</RouterLink>
             <RouterLink to="/appointments" role="menuitem">Appointments</RouterLink>

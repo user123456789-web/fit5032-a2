@@ -76,7 +76,7 @@
           <div class="form-group">
             <label for="c-attach">Attach a file (optional)</label>
             <input type="file" id="c-attach" name="attachment" @change="handleFile" accept=".pdf,.doc,.docx,.jpg,.png" aria-describedby="c-attach-hint">
-            <span class="field-hint" id="c-attach-hint">Max 5 MB. Accepted: PDF, DOC, JPG, PNG</span>
+            <span class="field-hint" id="c-attach-hint">Max 50 KB. Accepted: PDF, DOC, JPG, PNG</span>
           </div>
 
           <button type="submit" class="btn btn-full" :disabled="submitting">
@@ -130,11 +130,13 @@ const submitting = ref(false)
 
 function handleFile(e) {
   const f = e.target.files[0]
-  if (f && f.size > 5 * 1024 * 1024) {
-    sendError.value = 'File too large. Max 5 MB.'
+  if (f && f.size > 50 * 1024) {
+    sendError.value = 'File too large. Max 50 KB for attachments.'
     e.target.value = ''
+    form.file = null
     return
   }
+  sendError.value = ''
   form.file = f || null
 }
 
@@ -175,8 +177,9 @@ async function handleSubmit() {
     )
     sent.value = true
     Object.assign(form, { name: '', email: '', subject: '', message: '', file: null })
-  } catch {
-    sendError.value = 'Failed to send email. Please try again later.'
+  } catch (err) {
+    console.error('EmailJS error:', err)
+    sendError.value = 'Failed to send: ' + (err?.text || err?.message || JSON.stringify(err))
   } finally {
     submitting.value = false
   }
