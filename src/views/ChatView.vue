@@ -81,10 +81,7 @@
 <script setup>
 import { ref, nextTick } from 'vue'
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY
-const API_BASE = import.meta.env.VITE_OPENAI_BASE_URL || 'https://api.openai.com'
-const API_URL = `${API_BASE}/v1/chat/completions`
-const API_MODEL = import.meta.env.VITE_OPENAI_MODEL || 'gpt-3.5-turbo'
+const API_URL = '/api/chat'
 
 const messages = ref([
   {
@@ -128,16 +125,6 @@ async function sendMessage() {
   await scrollToBottom()
 
   try {
-    if (!API_KEY) {
-      // Demo fallback when API key not configured
-      await new Promise(r => setTimeout(r, 800))
-      messages.value.push({
-        role: 'assistant',
-        content: "I'm currently running in demo mode (no Gemini API key configured). In production, I would provide helpful mental health information here. For now, please visit Beyond Blue at beyondblue.org.au or call Lifeline on 13 11 14 for support.",
-      })
-      return
-    }
-
     const history = messages.value.map(m => ({
       role: m.role === 'assistant' ? 'assistant' : 'user',
       content: m.content,
@@ -145,12 +132,8 @@ async function sendMessage() {
 
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: API_MODEL,
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
         max_tokens: 400,
         temperature: 0.7,
