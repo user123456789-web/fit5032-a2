@@ -24,6 +24,9 @@
         <span class="stat-label">Avg Rating</span>
       </div>
     </div>
+    <p v-if="apiStatsLoaded" class="api-source-note" aria-live="polite">
+      Stats fetched via serverless API — {{ apiEndpoint }}
+    </p>
 
     <!-- Charts -->
     <div class="charts-row">
@@ -143,8 +146,10 @@ const users = ref([])
 const userSearch = ref('')
 const roleFilter = ref('')
 
-const totalResources = 28
+const totalResources = ref(0)
 const avgRating = '4.2'
+const apiStatsLoaded = ref(false)
+const apiEndpoint = '/api/stats'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -168,6 +173,16 @@ async function loadData() {
   const snap = await getDocs(collection(db, 'users'))
   users.value = snap.docs.map(d => ({ uid: d.id, ...d.data() }))
   await apptStore.fetchAllAppointments()
+
+  try {
+    const res = await fetch(apiEndpoint)
+    const data = await res.json()
+    totalResources.value = data.totalResources ?? 0
+    apiStatsLoaded.value = true
+  } catch {
+    totalResources.value = 28
+  }
+
   await nextTick()
   renderCharts()
 }
@@ -253,3 +268,12 @@ function exportUsers() {
 
 onMounted(loadData)
 </script>
+
+<style scoped>
+.api-source-note {
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin-top: -8px;
+  margin-bottom: 16px;
+}
+</style>
